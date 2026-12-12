@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>VendaIA - Inteligência de Vendas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f3fa; --card:#fff; --ink:#25213b; --muted:#6f6a86;
+  --violet:#5939bb; --violet-dark:#39218c; --violet-soft:#eee9ff; --violet-pale:#f4f0ff;
+  --line:#e3def2; --peach:#fff0df; --lilac:#dfd2ff; --ok:#16794c;
+  --shadow:0 3px 14px rgba(57,33,140,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#17132a;--card:#221c3d;--ink:#f2efff;--muted:#b8b1d6;--violet:#8b6fe8;--violet-dark:#c9b8ff;--violet-soft:#322861;--violet-pale:#2b2350;--line:#3a3163;--shadow:0 3px 14px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+header{background:linear-gradient(120deg,#39218c,#7955d9);color:#fff;padding:28px 18px 24px;text-align:center}
+header .bag{font-size:34px;line-height:1}
+header h1{margin:6px 0 4px;font-size:32px;font-weight:800;letter-spacing:-.02em}
+header p{margin:0;opacity:.92;font-size:15px}
+main{max-width:850px;margin:auto;padding:16px 14px 8px}
+.card{background:var(--card);padding:20px;border-radius:16px;margin:14px 0;box-shadow:var(--shadow);border:1px solid var(--line)}
+.card h2{font-size:20px;margin:0 0 6px;font-weight:800}
+.card p{color:var(--muted);margin:0 0 8px;line-height:1.5}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 2px}
+input,select,textarea{width:100%;padding:13px;margin:6px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:var(--card);color:var(--ink);min-height:48px}
+textarea{min-height:190px;line-height:1.55;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--lilac);border-color:var(--violet)}
+button,a.btn{display:block;width:100%;padding:14px;background:var(--violet);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:800;font-family:inherit;margin-top:10px;cursor:pointer;text-align:center;text-decoration:none;min-height:48px}
+button:active,a.btn:active{transform:scale(.99)}
+button.secondary{background:var(--violet-soft);color:var(--violet-dark)}
+.resultado{display:block;width:100%;text-align:left;background:var(--violet-pale);color:var(--ink);padding:14px;border-radius:12px;margin-top:10px;cursor:pointer;border:2px solid transparent;font-family:inherit}
+.resultado strong{display:block;font-size:16px}
+.resultado span{display:block;color:var(--muted);font-weight:500;font-size:14px;margin-top:3px}
+.resultado.ativo{border-color:var(--violet)}
+#arte{background:linear-gradient(135deg,#dfd2ff,#fff0df);padding:38px 16px;text-align:center;border-radius:12px;color:#39218c;margin-top:10px;overflow-wrap:anywhere}
+#arte .marca{font-weight:800;letter-spacing:.18em;font-size:15px;margin:0}
+#arte h3{font-size:clamp(26px,6vw,40px);margin:14px 0 8px;line-height:1.15}
+#arte p{color:#5a439e;margin:0}
+#totalVendas{font-size:24px;margin:16px 0 2px;color:var(--violet-dark)}
+.nota{font-size:13px}
+#toast{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);background:#25213b;color:#fff;padding:13px 18px;border-radius:999px;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:.25s;z-index:10;max-width:92vw;text-align:center;pointer-events:none}
+#toast.show{transform:translate(-50%,0);opacity:1}
+footer{text-align:center;padding:20px 16px 28px;color:var(--muted);font-size:14px}
+@media(min-width:700px){main{padding:20px} .dupla{display:grid;grid-template-columns:1fr 1fr;gap:12px} .dupla button{margin-top:10px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bag" aria-hidden="true">🛍️</div>
+  <h1>VendaIA</h1>
+  <p>Encontre oportunidades e crie anúncios para vender!</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>🔎 1. Encontrar nichos</h2>
+    <p>Digite qualquer assunto para descobrir oportunidades.</p>
+    <label for="pesquisa">Assunto</label>
+    <input id="pesquisa" placeholder="Ex.: Casa, família, pets, beleza..." autocomplete="off">
+    <button type="button" id="btnNichos">Pesquisar nichos</button>
+    <div id="nichos" aria-live="polite"></div>
+  </section>
+
+  <section class="card" id="passo2">
+    <h2>📦 2. Escolher produto</h2>
+    <label for="produto">Produto do nicho</label>
+    <select id="produto"><option value="">Escolha um produto</option></select>
+    <label for="produtoNovo">Seu próprio produto</label>
+    <input id="produtoNovo" placeholder="Ou digite seu próprio produto" autocomplete="off">
+    <button type="button" class="secondary" id="btnAdicionar">Adicionar produto</button>
+    <label for="link">Link de compra ou afiliado</label>
+    <input id="link" placeholder="Cole o link aqui" inputmode="url" autocomplete="off">
+  </section>
+
+  <section class="card">
+    <h2>✍️ 3. Anúncio automático</h2>
+    <p>O texto aparece quando você escolhe o produto. Você pode editar antes de copiar.</p>
+    <label for="anuncio">Texto do anúncio</label>
+    <textarea id="anuncio" placeholder="Seu anúncio aparecerá aqui..."></textarea>
+    <div class="dupla">
+      <button type="button" id="btnCopiar">Copiar anúncio</button>
+      <button type="button" class="secondary" id="btnOutro">Gerar outro anúncio</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>🎨 4. Imagem para anunciar</h2>
+    <div id="arte">
+      <p class="marca">VENDAIA</p>
+      <h3 id="tituloImagem">Seu produto aqui</h3>
+      <p>Conheça essa novidade!</p>
+    </div>
+    <button type="button" id="btnBaixar">Baixar imagem</button>
+  </section>
+
+  <section class="card">
+    <h2>👥 5. Encontrar grupos no Facebook</h2>
+    <p>Pesquise grupos relacionados ao nicho escolhido.</p>
+    <a class="btn" id="btnGrupos" href="https://www.facebook.com/search/groups/" target="_blank" rel="noopener">Procurar grupos no Facebook</a>
+  </section>
+
+  <section class="card">
+    <h2>📊 6. Minhas vendas</h2>
+    <p>Registre suas vendas para acompanhar os resultados nesta sessão.</p>
+    <label for="valorVenda">Valor da venda (R$)</label>
+    <input id="valorVenda" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Valor da venda em R$">
+    <button type="button" id="btnVenda">Registrar venda</button>
+    <h3 id="totalVendas">Total: R$ 0,00</h3>
+    <p class="nota" id="qtdVendas">Nenhuma venda registrada ainda.</p>
+  </section>
+</main>
+
+<footer>VendaIA © 2026 - Seu assistente de vendas</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+var produtos = {
+  "Família": ["Planner de rotina familiar","Guia de atividades em família","Organizador doméstico"],
+  "Relacionamentos": ["Guia de comunicação para casais","Diário para casais","Cartões de conversa"],
+  "Filhos": ["Quadro de rotina infantil","Atividades educativas","Planner infantil"],
+  "Crianças autistas": ["Quadro visual de rotina","Cartões de comunicação","Atividades educativas adaptáveis"],
+  "Casa": ["Planner de limpeza","Guia de organização","Planilha de economia doméstica"],
+  "Pets": ["Guia de cuidados com pets","Planner de cuidados","Acessórios para animais"],
+  "Beleza": ["Guia de autocuidado","Organizador de maquiagem","Kit de beleza"]
+};
+var variacao = 0, total = 0, qtd = 0, toastTimer = null;
+function $(id){ return document.getElementById(id); }
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+function normalizar(s){ return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim(); }
+
+function buscarNichos(){
+  var busca = normalizar($("pesquisa").value);
+  var area = $("nichos"); area.innerHTML = "";
+  if(!busca){ toast("Digite um assunto!"); $("pesquisa").focus(); return; }
+  var encontrados = Object.keys(produtos).filter(function(n){ return normalizar(n).includes(busca); });
+  if(encontrados.length === 0){
+    var aviso = document.createElement("p");
+    aviso.textContent = "Não achei esse nicho na lista — veja as opções disponíveis:";
+    area.appendChild(aviso);
+    encontrados = Object.keys(produtos);
+  }
+  encontrados.forEach(function(nicho){
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "resultado"; btn.dataset.nicho = nicho;
+    var titulo = document.createElement("strong"); titulo.textContent = "📌 " + nicho;
+    var descricao = document.createElement("span"); descricao.textContent = "Ver produtos e oportunidades";
+    btn.appendChild(titulo); btn.appendChild(descricao);
+    btn.addEventListener("click", function(){ selecionarNicho(nicho, btn); });
+    area.appendChild(btn);
+  });
+  atualizarGrupos();
+}
+
+function selecionarNicho(nicho, btn){
+  document.querySelectorAll(".resultado").forEach(function(b){ b.classList.remove("ativo"); });
+  if(btn) btn.classList.add("ativo");
+  var select = $("produto"); select.innerHTML = "";
+  produtos[nicho].forEach(function(item){
+    var option = document.createElement("option");
+    option.value = item; option.textContent = item;
+    select.appendChild(option);
+  });
+  $("pesquisa").value = nicho;
+  atualizarGrupos();
+  criarAnuncio();
+  toast("Nicho " + nicho + " selecionado!");
+  $("passo2").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function adicionarProduto(){
+  var nome = $("produtoNovo").value.trim();
+  if(!nome){ toast("Digite o produto!"); $("produtoNovo").focus(); return; }
+  var select = $("produto");
+  var existe = Array.prototype.some.call(select.options, function(o){ return o.value === nome; });
+  if(!existe){
+    var option = document.createElement("option");
+    option.value = nome; option.textContent = nome;
+    select.appendChild(option);
+  }
+  select.value = nome;
+  $("produtoNovo").value = "";
+  criarAnuncio();
+  toast("Produto adicionado!");
+}
+
+function criarAnuncio(){
+  var produto = $("produto").value;
+  var link = $("link").value.trim();
+  if(!produto){ toast("Escolha um produto primeiro!"); return; }
+  var ganchos = [
+    "Você está procurando uma maneira de facilitar seu dia a dia?",
+    "Uma novidade que pode ajudar na sua rotina!",
+    "Que tal conhecer uma solução prática para sua necessidade?",
+    "Descubra uma maneira diferente de organizar sua rotina!"
+  ];
+  var gancho = ganchos[variacao % ganchos.length];
+  variacao++;
+  $("anuncio").value = gancho + " ✨\n\nConheça " + produto + "!\n\nUm material pensado para ajudar você a encontrar ideias e soluções práticas para o dia a dia.\n\nConfira os detalhes e descubra se esse produto é ideal para você!\n\n🛒 Saiba mais: " + (link || "[INSIRA SEU LINK DE COMPRA]");
+  $("tituloImagem").textContent = produto;
+}
+
+function copiarAnuncio(){
+  var texto = $("anuncio");
+  if(!texto.value.trim()){ toast("Gere um anúncio primeiro!"); return; }
+  function fallback(){
+    texto.focus(); texto.select();
+    try{ document.execCommand("copy"); toast("Anúncio copiado!"); }
+    catch(e){ toast("Selecione e copie o anúncio."); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(texto.value).then(function(){ toast("Anúncio copiado!"); }).catch(fallback);
+  } else fallback();
+}
+
+function quebrarTexto(ctx, texto, maxLargura){
+  var palavras = texto.split(" "), linhas = [], linha = "";
+  palavras.forEach(function(p){
+    var teste = linha ? linha + " " + p : p;
+    if(ctx.measureText(teste).width > maxLargura && linha){ linhas.push(linha); linha = p; }
+    else linha = teste;
+  });
+  if(linha) linhas.push(linha);
+  return linhas;
+}
+
+function baixarImagem(){
+  var canvas = document.createElement("canvas");
+  canvas.width = 1080; canvas.height = 1080;
+  var ctx = canvas.getContext("2d");
+  var gradiente = ctx.createLinearGradient(0,0,1080,1080);
+  gradiente.addColorStop(0,"#dfd2ff"); gradiente.addColorStop(1,"#fff0df");
+  ctx.fillStyle = gradiente; ctx.fillRect(0,0,1080,1080);
+  ctx.fillStyle = "#39218c"; ctx.textAlign = "center";
+  ctx.font = "bold 55px Arial, sans-serif";
+  ctx.fillText("V E N D A I A", 540, 230);
+  var produto = $("tituloImagem").textContent;
+  ctx.font = "bold 72px Arial, sans-serif";
+  var linhas = quebrarTexto(ctx, produto, 900).slice(0,4);
+  var y = 540 - (linhas.length - 1) * 44;
+  linhas.forEach(function(l){ ctx.fillText(l, 540, y); y += 88; });
+  ctx.font = "42px Arial, sans-serif";
+  ctx.fillText("Conheça essa novidade!", 540, y + 50);
+  var a = document.createElement("a");
+  a.download = "anuncio-vendaia.png";
+  a.href = canvas.toDataURL("image/png");
+  document.body.appendChild(a); a.click(); a.remove();
+  toast("Imagem baixada!");
+}
+
+function atualizarGrupos(){
+  var nicho = $("pesquisa").value.trim();
+  $("btnGrupos").href = "https://www.facebook.com/search/groups/?q=" + encodeURIComponent(nicho || "vendas");
+}
+
+function registrarVenda(){
+  var valor = Number(String($("valorVenda").value).replace(",", "."));
+  if(!(valor > 0)){ toast("Digite um valor válido!"); $("valorVenda").focus(); return; }
+  total += valor; qtd++;
+  $("totalVendas").textContent = "Total: " + total.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+  $("qtdVendas").textContent = qtd === 1 ? "1 venda registrada nesta sessão." : qtd + " vendas registradas nesta sessão.";
+  $("valorVenda").value = "";
+  toast("Venda registrada! 🎉");
+}
+
+$("btnNichos").addEventListener("click", buscarNichos);
+$("pesquisa").addEventListener("keydown", function(e){ if(e.key === "Enter") buscarNichos(); });
+$("pesquisa").addEventListener("input", atualizarGrupos);
+$("btnAdicionar").addEventListener("click", adicionarProduto);
+$("produtoNovo").addEventListener("keydown", function(e){ if(e.key === "Enter") adicionarProduto(); });
+$("produto").addEventListener("change", criarAnuncio);
+$("link").addEventListener("input", function(){ if($("produto").value) criarAnuncio(); });
+$("btnCopiar").addEventListener("click", copiarAnuncio);
+$("btnOutro").addEventListener("click", criarAnuncio);
+$("btnBaixar").addEventListener("click", baixarImagem);
+$("btnGrupos").addEventListener("click", function(){
+  if(!$("pesquisa").value.trim()) toast("Pesquise um nicho primeiro para refinar a busca!");
+});
+$("btnVenda").addEventListener("click", registrarVenda);
+$("valorVenda").addEventListener("keydown", function(e){ if(e.key === "Enter") registrarVenda(); });
+atualizarGrupos();
+</script>
+</body>
+</html>
